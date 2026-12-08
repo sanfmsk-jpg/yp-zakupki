@@ -1,0 +1,34 @@
+Версия: ba4379b, чистая папка: файлов       75
+== Шаг 1. php scripts/migrate.php --seed
+применена миграция 001_schema.sql
+применена миграция 002_indexes.sql
+данные: requests=52, items=124, log=64, users=6, departments=4
+БД готова: …/zakupki.sqlite
+== Шаг 2. php -S 127.0.0.1:8097 -t public public/index.php
+GET /health          -> 200
+GET /                -> 200
+GET /about           -> 200
+GET /robots.txt      -> 200
+GET /sitemap.xml     -> 200
+GET /requests (гость)-> 302 (ожидается 302 на /login)
+POST /login petrov   -> 303 (ожидается 303)
+GET /requests (вход) -> 200
+== Шаг 3. Режим демонстрации: отключён подробный вывод ошибок (APP_DEBUG=0), БД недоступна
+POST /login при недоступной БД -> HTTP 503
+В ответе нет исключений, путей и имён файлов: УСПЕШНО (503. Сервис временно недоступен)
+== Шаг 4. Резервная копия и восстановление в отдельную БД
+Копия: …/zakupki-20261208-195818.sqlite
+Размер: 81920 байт
+SHA-256: d7b98d01328e58651d65dae98706e64edddd2938fbc5129c5819b7b45676f0fa
+  departments: 4
+  users: 6
+  purchase_requests: 52
+  request_items: 124
+  approval_log: 64
+scripts/verify_deploy.sh: line 42: 56139 Terminated: 15          DB_PATH=/nonexistent/db.sqlite APP_DEBUG=0 php -S "127.0.0.1:$((PORT+1))" -t public public/index.php > /dev/null 2>&1
+Восстановлено в …/restored.sqlite
+integrity_check: ok
+Нарушений внешних ключей: 0
+== Шаг 5. php tests/run.php (из чистой папки)
+ИТОГО: проверок 34, успешно 34, неуспешно 0
+scripts/verify_deploy.sh: line 47: 56116 Terminated: 15          php -S "127.0.0.1:${PORT}" -t public public/index.php > /dev/null 2>&1

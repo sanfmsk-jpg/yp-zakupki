@@ -22,6 +22,21 @@ php -S 127.0.0.1:8080 -t public public/index.php
 Откройте http://127.0.0.1:8080/. Конфигурация – в `.env` (образец: `.env.example`): `DB_PATH`, `APP_DEBUG` (0 для демонстрации), `APP_URL`, `PER_PAGE`.
 Проверка среды и ответа сервера: `bash scripts/check_env.sh`.
 
+## Проверка, замеры, копирование
+
+```bash
+php tests/run.php                  # 34 функциональных теста на временной БД
+php scripts/scenario.php           # учебный сценарий: журнал обращений storage/access.log
+php scripts/stats.php              # статистика обращений (число, ошибки, медиана)
+php scripts/seed_bench.php         # БД из 20 000 заявок для замеров
+php scripts/bench.php --label="замер"   # 3 замера списка заявок
+php scripts/seo_check.php          # проверка SEO двух публичных страниц
+php scripts/backup.php             # резервная копия в storage/backups/
+php scripts/restore.php копия.sqlite --to=новая.sqlite   # восстановление в отдельную БД
+php scripts/verify_restore.php     # копия, восстановление и проверка приложения на восстановленной БД
+bash scripts/verify_deploy.sh      # развёртывание «с нуля» из зафиксированной версии
+```
+
 ## Учебные учётные записи
 
 Пароль у всех учебных учётных записей: `demo12345` (только для локального запуска).
@@ -45,4 +60,6 @@ php -S 127.0.0.1:8080 -t public public/index.php
 
 ## Статус заданий
 
-Задания 1–12 выполнены, журнал доработок – `docs/devlog.md`.
+Задания 1–12 выполнены, журнал доработок – `docs/devlog.md`, лист приёмки требований – `docs/acceptance.md`,
+подготовка к зачёту – `docs/defense.md`. Не выполнены действия, требующие внешней среды: размещение на сетевом стенде,
+публикация анонса и проверка запуска другим студентом (см. отчёт).

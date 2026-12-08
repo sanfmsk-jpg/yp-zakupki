@@ -6,7 +6,7 @@ set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PORT="${1:-8097}"
 TMP="$(mktemp -d)"
-trap 'kill "$SRV" 2>/dev/null; kill "$SRV2" 2>/dev/null; rm -rf "$TMP"' EXIT
+trap '{ kill "$SRV"; wait "$SRV"; } 2>/dev/null; rm -rf "$TMP"' EXIT
 SRV=0; SRV2=0
 git -C "$ROOT" archive HEAD | tar -x -C "$TMP"
 cd "$TMP" || exit 1
@@ -37,7 +37,7 @@ J2="$TMP/cj2"; B2="http://127.0.0.1:$((PORT+1))"
 T2=$(curl -s -c "$J2" -b "$J2" "$B2/login" | grep -o 'name="_csrf" value="[a-f0-9]*"' | head -1 | sed 's/.*value="//;s/"//')
 curl -s -c "$J2" -b "$J2" -o "$TMP/err.html" -w 'POST /login при недоступной БД -> HTTP %{http_code}\n' -d "_csrf=$T2&login=a&password=b" "$B2/login"
 if grep -qiE "Exception|nonexistent|sqlite|\.php" "$TMP/err.html"; then echo "В ответе есть технические подробности: НЕУСПЕШНО"; else echo "В ответе нет исключений, путей и имён файлов: УСПЕШНО ($(grep -o '<h1>[^<]*' "$TMP/err.html" | sed 's/<h1>//'))"; fi
-kill "$SRV2" 2>/dev/null
+{ kill "$SRV2"; wait "$SRV2"; } 2>/dev/null
 echo "== Шаг 4. Резервная копия и восстановление в отдельную БД"
 php scripts/backup.php | sed 's#: /[^ ]*/#: …/#'
 LAST=$(ls -t storage/backups/*.sqlite | head -1)

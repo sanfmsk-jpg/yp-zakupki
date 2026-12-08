@@ -22,8 +22,8 @@ $byStatus = array_count_values(array_column($rows, 'status')); ksort($byStatus);
 echo 'По кодам: ' . implode(', ', array_map(fn ($k, $v) => "{$k}: {$v}", array_keys($byStatus), $byStatus)) . "\n";
 if ($csv !== null) {
     $fh = fopen($csv, 'w');
-    fputcsv($fh, ['время', 'маршрут', 'статус', 'длительность_мс'], ';');
-    foreach ($rows as $r) { fputcsv($fh, [$r['time'], $r['route'], $r['status'], $r['ms']], ';'); }
+    fputcsv($fh, ['время', 'маршрут', 'статус', 'длительность_мс'], ';', '"', '');
+    foreach ($rows as $r) { fputcsv($fh, [$r['time'], $r['route'], $r['status'], $r['ms']], ';', '"', ''); }
     fclose($fh);
     echo "CSV: {$csv}\n";
 }
