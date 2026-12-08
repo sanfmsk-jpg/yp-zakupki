@@ -22,7 +22,7 @@ $srv = proc_open([PHP_BINARY, '-S', "127.0.0.1:{$port}", '-t', $root . '/public'
 $base = "http://127.0.0.1:{$port}";
 for ($i = 0; $i < 60 && @file_get_contents("{$base}/health") === false; $i++) { usleep(100000); }
 $jar = tempnam(sys_get_temp_dir(), 'bj');
-$fetch = function (string $path, array $post = null) use ($base, $jar): array {
+$fetch = function (string $path, ?array $post = null) use ($base, $jar): array {
     $ch = curl_init($base . $path);
     curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_COOKIEJAR => $jar, CURLOPT_COOKIEFILE => $jar, CURLOPT_TIMEOUT => 60]);
     if ($post !== null) { curl_setopt($ch, CURLOPT_POST, true); curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($post)); }
