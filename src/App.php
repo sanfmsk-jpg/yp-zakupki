@@ -10,6 +10,8 @@ final class App
             ['GET', '#^/$#', [self::class, 'home']],
             ['GET', '#^/about$#', [self::class, 'about']],
             ['GET', '#^/health$#', [self::class, 'health']],
+            ['GET', '#^/robots\.txt$#', [self::class, 'robots']],
+            ['GET', '#^/sitemap\.xml$#', [self::class, 'sitemap']],
             ['GET', '#^/login$#', [self::class, 'loginForm']],
             ['POST', '#^/login$#', [self::class, 'login']],
             ['POST', '#^/logout$#', [self::class, 'logout']],
@@ -55,6 +57,25 @@ final class App
             'title' => 'О проекте: как согласуются учебные закупки',
             'description' => 'Роли, статусы заявок и правило согласования: количество и условная цена каждой позиции должны быть положительными.',
         ]);
+    }
+
+    /** Правила индексации: публичные страницы открыты, закрытые разделы исключены. */
+    public static function robots(): void
+    {
+        header('Content-Type: text/plain; charset=utf-8');
+        echo "User-agent: *\nAllow: /\nDisallow: /requests\nDisallow: /login\nDisallow: /logout\n\nSitemap: " . rtrim(Config::get('APP_URL'), '/') . "/sitemap.xml\n";
+    }
+
+    /** Карта сайта: только публичные страницы. */
+    public static function sitemap(): void
+    {
+        header('Content-Type: application/xml; charset=utf-8');
+        $base = rtrim(Config::get('APP_URL'), '/');
+        echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        foreach (['/' => 'home', '/about' => 'about'] as $path => $view) {
+            echo '  <url><loc>' . e($base . $path) . '</loc><lastmod>' . date('Y-m-d', (int) filemtime(ROOT . "/src/views/{$view}.php")) . '</lastmod></url>' . "\n";
+        }
+        echo "</urlset>\n";
     }
 
     public static function health(): void

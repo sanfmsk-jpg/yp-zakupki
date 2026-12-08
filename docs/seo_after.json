@@ -1,0 +1,132 @@
+{
+    "ok": 21,
+    "total": 21,
+    "rows": [
+        {
+            "page": "\/",
+            "item": "title (10–70 символов)",
+            "ok": true,
+            "detail": "62 симв.: Согласование учебных закупок – учебное веб-приложение колледжа"
+        },
+        {
+            "page": "\/",
+            "item": "description (50–170 символов)",
+            "ok": true,
+            "detail": "111 симв."
+        },
+        {
+            "page": "\/",
+            "item": "один h1 и подзаголовки h2",
+            "ok": true,
+            "detail": "h1: 1, h2: 1"
+        },
+        {
+            "page": "\/",
+            "item": "canonical",
+            "ok": true,
+            "detail": "ссылка есть"
+        },
+        {
+            "page": "\/",
+            "item": "alt у всех изображений",
+            "ok": true,
+            "detail": "1 изобр., без alt: 0"
+        },
+        {
+            "page": "\/",
+            "item": "внутренние ссылки с понятным текстом",
+            "ok": true,
+            "detail": "5 ссылок, неинформативных: 0"
+        },
+        {
+            "page": "\/",
+            "item": "og:title, og:description",
+            "ok": true,
+            "detail": "есть"
+        },
+        {
+            "page": "\/",
+            "item": "robots: индексация разрешена",
+            "ok": true,
+            "detail": "meta robots: index,follow"
+        },
+        {
+            "page": "\/",
+            "item": "вес изображения не более 100 КБ",
+            "ok": true,
+            "detail": "37 КБ"
+        },
+        {
+            "page": "\/about",
+            "item": "title (10–70 символов)",
+            "ok": true,
+            "detail": "42 симв.: О проекте: как согласуются учебные закупки"
+        },
+        {
+            "page": "\/about",
+            "item": "description (50–170 символов)",
+            "ok": true,
+            "detail": "114 симв."
+        },
+        {
+            "page": "\/about",
+            "item": "один h1 и подзаголовки h2",
+            "ok": true,
+            "detail": "h1: 1, h2: 3"
+        },
+        {
+            "page": "\/about",
+            "item": "canonical",
+            "ok": true,
+            "detail": "ссылка есть"
+        },
+        {
+            "page": "\/about",
+            "item": "alt у всех изображений",
+            "ok": true,
+            "detail": "0 изобр., без alt: 0"
+        },
+        {
+            "page": "\/about",
+            "item": "внутренние ссылки с понятным текстом",
+            "ok": true,
+            "detail": "5 ссылок, неинформативных: 0"
+        },
+        {
+            "page": "\/about",
+            "item": "og:title, og:description",
+            "ok": true,
+            "detail": "есть"
+        },
+        {
+            "page": "\/about",
+            "item": "robots: индексация разрешена",
+            "ok": true,
+            "detail": "meta robots: index,follow"
+        },
+        {
+            "page": "\/, \/about",
+            "item": "уникальные title",
+            "ok": true,
+            "detail": "различаются: да"
+        },
+        {
+            "page": "\/login",
+            "item": "закрытый раздел: noindex (meta и заголовок)",
+            "ok": true,
+            "detail": "meta+X-Robots-Tag"
+        },
+        {
+            "page": "\/robots.txt",
+            "item": "файл есть, закрывает \/requests и \/login, указывает sitemap",
+            "ok": true,
+            "detail": "HTTP 200"
+        },
+        {
+            "page": "\/sitemap.xml",
+            "item": "файл есть и перечисляет публичные страницы",
+            "ok": true,
+            "detail": "HTTP 200, адресов: 2"
+        }
+    ]
+}

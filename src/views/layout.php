@@ -9,6 +9,14 @@
 <meta name="robots" content="<?= e($meta['robots']) ?>">
 <?php if (!str_starts_with($meta['robots'], 'noindex')): ?><link rel="canonical" href="<?= e(rtrim(Config::get('APP_URL'), '/') . (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/')) ?>">
 <?php endif; ?>
+<?php if (!str_starts_with($meta['robots'], 'noindex') && $meta['description'] !== ''): ?>
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Согласование учебных закупок">
+<meta property="og:title" content="<?= e($meta['title']) ?>">
+<meta property="og:description" content="<?= e($meta['description']) ?>">
+<meta property="og:url" content="<?= e(rtrim(Config::get('APP_URL'), '/') . (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/')) ?>">
+<?php endif; ?>
 <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
