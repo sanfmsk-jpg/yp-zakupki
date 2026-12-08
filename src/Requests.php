@@ -18,7 +18,7 @@ final class Requests
 
     /**
      * Страница списка с поиском по названию и описанию и фильтром по статусу.
-     * Версия 0.7: данные подразделения, автора и суммы читаются отдельными запросами для каждой строки.
+     * Версия 0.11: подразделение, автор и сумма читаются одним запросом (в версии 0.7 – отдельными запросами для каждой строки).
      */
     public static function page(array $user, array $f, int $page, int $per): array
     {
@@ -36,13 +36,13 @@ final class Requests
         }
         $w = implode(' AND ', $where);
         $total = (int) Db::val("SELECT COUNT(*) FROM purchase_requests r WHERE {$w}", $params);
-        $rows = Db::all("SELECT r.* FROM purchase_requests r WHERE {$w} ORDER BY r.id DESC LIMIT ? OFFSET ?", array_merge($params, [$per, ($page - 1) * $per]));
-        foreach ($rows as &$r) {
-            $r['department'] = Db::val('SELECT name FROM departments WHERE id = ?', [$r['department_id']]);
-            $r['author'] = Db::val('SELECT full_name FROM users WHERE id = ?', [$r['author_id']]);
-            $r['total_kop'] = (int) Db::val('SELECT COALESCE(SUM(quantity * unit_price_kop), 0) FROM request_items WHERE request_id = ?', [$r['id']]);
-            $r['items_count'] = (int) Db::val('SELECT COUNT(*) FROM request_items WHERE request_id = ?', [$r['id']]);
-        }
+        // Один запрос вместо отдельных запросов для каждой строки: подразделение и автор присоединяются, сумма считается подзапросом.
+        $rows = Db::all("SELECT r.*, d.name AS department, u.full_name AS author,
+                (SELECT COALESCE(SUM(i.quantity * i.unit_price_kop), 0) FROM request_items i WHERE i.request_id = r.id) AS total_kop,
+                (SELECT COUNT(*) FROM request_items i WHERE i.request_id = r.id) AS items_count
+            FROM (SELECT * FROM purchase_requests r WHERE {$w} ORDER BY r.id DESC LIMIT ? OFFSET ?) r
+            JOIN departments d ON d.id = r.department_id JOIN users u ON u.id = r.author_id
+            ORDER BY r.id DESC", array_merge($params, [$per, ($page - 1) * $per]));
         return ['rows' => $rows, 'total' => $total];
     }
 
