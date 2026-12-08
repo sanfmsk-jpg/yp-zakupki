@@ -1,0 +1,44 @@
+{
+    "date": "2026-12-08 16:57",
+    "log": [
+        "Рабочая БД: departments=4, users=6, purchase_requests=52, request_items=124, approval_log=64",
+        "Резервная копия: zakupki-20261208-165757.sqlite, 81920 байт, SHA-256 01897480ee0af38a…",
+        "Восстановление: код 0, Восстановлено в \/var\/folders\/d3\/jqqnk_4x2692dhx5_kw7rdlm0000gn\/T\/zakupki-restore-56064\/restored.sqlite; integrity_check: ok; Нарушений внешних ключей: 0"
+    ],
+    "checks": [
+        {
+            "check": "Количество записей и связи",
+            "ok": true,
+            "actual": "число строк и контрольные суммы пяти таблиц совпали; foreign_key_check без нарушений"
+        },
+        {
+            "check": "Запуск приложения",
+            "ok": true,
+            "actual": "GET \/health: OK zakupki, PHP 8.5.11"
+        },
+        {
+            "check": "Чтение данных",
+            "ok": true,
+            "actual": "вход ivanova: 303; в списке 19 заявок, в БД 19"
+        },
+        {
+            "check": "Изменение данных",
+            "ok": true,
+            "actual": "заявка №11: код 303, название «Изменено после восстановления»"
+        },
+        {
+            "check": "Права доступа",
+            "ok": true,
+            "actual": "чужая заявка: GET 403, прямой POST согласования заявителем 403"
+        },
+        {
+            "check": "Основной пользовательский сценарий",
+            "ok": true,
+            "actual": "создание → отправка → согласование: 303 (согласована); заявка с количеством 0: 422 (запрещено)"
+        }
+    ],
+    "backup_name": "zakupki-20261208-165757.sqlite",
+    "backup_bytes": 81920,
+    "sha": "01897480ee0af38aa5c9f655aadb1fea6063a28270a6613f1d7fce203be5b4d3",
+    "ok": true
+}
