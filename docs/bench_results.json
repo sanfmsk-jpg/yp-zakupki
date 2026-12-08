@@ -74,5 +74,24 @@
         "sqlite": "3.54.1",
         "os": "Darwin 24.0.0",
         "indexes": 4
+    },
+    {
+        "label": "Итог: версия 0.12 (индексы, один запрос, SEO, малое изображение)",
+        "commit": "664cdc3",
+        "url": "\/requests (согласующий, стр. 1, 10 строк)",
+        "runs_ms": [
+            2.1,
+            2.1,
+            2.1
+        ],
+        "median_ms": 2.1,
+        "db_queries": 3,
+        "requests": 20000,
+        "items": 50142,
+        "db_size_mb": 9.5,
+        "php": "8.5.11",
+        "sqlite": "3.54.1",
+        "os": "Darwin 24.0.0",
+        "indexes": 4
     }
 ]
