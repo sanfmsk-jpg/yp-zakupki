@@ -1,0 +1,5 @@
+storage/*.sqlite
+storage/*.log
+storage/backups/
+.env
+.DS_Store
