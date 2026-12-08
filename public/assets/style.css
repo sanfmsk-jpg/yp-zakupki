@@ -17,7 +17,7 @@ a{color:var(--brand)}a:hover{color:var(--brand-d)}
 .btn,button.btn{display:inline-block;background:var(--brand);color:#fff;border:0;border-radius:6px;padding:9px 16px;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
 .btn:hover{background:var(--brand-d);color:#fff}.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}.btn.alt{background:#fff;color:var(--brand);border:1px solid var(--brand)}
 table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line)}
-th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:break-word}
 thead th{background:#eaeef5}.num{text-align:right;white-space:nowrap}
 .id{white-space:nowrap;width:1%}
 .badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 10px;font-size:.85rem;font-weight:600;background:#fff;white-space:nowrap}
@@ -25,6 +25,12 @@ thead th{background:#eaeef5}.num{text-align:right;white-space:nowrap}
 .pager{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}.pager a,.pager .cur{min-width:40px;text-align:center;padding:7px 10px;border:1px solid var(--line);background:#fff;border-radius:6px;text-decoration:none}.pager .cur{background:var(--brand);color:#fff;border-color:var(--brand)}
 .empty{border:2px dashed var(--line);background:#fff;padding:16px;text-align:center;border-radius:6px}
 .foot{border-top:1px solid var(--line);color:var(--muted);padding:14px 0;font-size:.9rem}
+label{display:block;font-weight:600;margin-bottom:4px}
+input[type=text],input[type=search],input[type=password],select,textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid #8a93a5;border-radius:6px;background:#fff;color:var(--fg)}
+textarea{min-height:90px}.field{margin-bottom:14px}.err{color:var(--bad);font-size:.9rem;margin-top:3px}.invalid{border-color:var(--bad)!important}
+.flash{background:#e9f7ee;border:1px solid var(--ok);color:#13512a;padding:10px 14px;border-radius:6px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.items td{padding:6px}.items input{min-width:0}
 @media (max-width:640px){
   h1{font-size:1.35rem}
   table.stack,table.stack tbody,table.stack tr,table.stack td,table.stack tfoot,table.stack th{display:block;width:100%}
@@ -35,3 +41,4 @@ thead th{background:#eaeef5}.num{text-align:right;white-space:nowrap}
   table.stack td.num{text-align:left;white-space:normal}
   table.stack tfoot th{display:none}
 }
+.sr{position:absolute;left:-9999px}

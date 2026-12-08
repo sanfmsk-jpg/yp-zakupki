@@ -18,11 +18,13 @@
     <a class="brand" href="/">Согласование закупок</a>
     <nav aria-label="Основное меню" class="menu">
       <a href="/requests">Заявки</a>
+      <a href="/requests/new">Новая заявка</a>
       <a href="/about">О проекте</a>
     </nav>
   </div>
 </header>
 <main id="main" class="wrap">
+<?php if ($flash = Csrf::flash()): ?><p class="flash" role="status"><?= e($flash) ?></p><?php endif; ?>
 <?= $content ?>
 </main>
 <footer class="foot"><div class="wrap">Учебный проект УП.09.01. Данные вымышленные, цены условные.</div></footer>

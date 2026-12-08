@@ -1,6 +1,9 @@
 <h1>Заявка № <?= (int) $r['id'] ?>: <?= e($r['title']) ?> <?= View::badge($r['status']) ?></h1>
 <p class="muted">Подразделение: <?= e($r['department']) ?> · Автор: <?= e($r['author']) ?> · Обновлена: <?= e(View::dt($r['updated_at'])) ?></p>
 <?php if ($r['description'] !== ''): ?><p><?= e($r['description']) ?></p><?php endif; ?>
+<?php if ($canEdit): ?>
+<p class="actions"><a class="btn alt" href="/requests/<?= (int) $r['id'] ?>/edit">Изменить</a> <a class="btn bad" href="/requests/<?= (int) $r['id'] ?>/delete">Удалить</a></p>
+<?php endif; ?>
 <h2>Позиции</h2>
 <table class="stack">
   <thead><tr><th scope="col">Наименование</th><th scope="col" class="num">Количество</th><th scope="col" class="num">Цена, руб.</th><th scope="col" class="num">Сумма, руб.</th></tr></thead>

@@ -11,7 +11,13 @@ final class App
             ['GET', '#^/about$#', [self::class, 'about']],
             ['GET', '#^/health$#', [self::class, 'health']],
             ['GET', '#^/requests$#', [self::class, 'index']],
+            ['GET', '#^/requests/new$#', [self::class, 'create']],
+            ['POST', '#^/requests$#', [self::class, 'store']],
             ['GET', '#^/requests/(\d+)$#', [self::class, 'show']],
+            ['GET', '#^/requests/(\d+)/edit$#', [self::class, 'edit']],
+            ['POST', '#^/requests/(\d+)$#', [self::class, 'update']],
+            ['GET', '#^/requests/(\d+)/delete$#', [self::class, 'confirmDelete']],
+            ['POST', '#^/requests/(\d+)/delete$#', [self::class, 'destroy']],
         ];
         $pathMatched = false;
         foreach ($routes as [$m, $re, $handler]) {
@@ -64,6 +70,83 @@ final class App
         if ($r === null) {
             Http::abort(404, 'Заявка не найдена');
         }
-        View::render('requests/show', ['r' => $r], ['title' => 'Заявка № ' . $id, 'robots' => 'noindex,nofollow']);
+        View::render('requests/show', ['r' => $r, 'canEdit' => Requests::canEdit($r, Auth::user())], ['title' => 'Заявка № ' . $id, 'robots' => 'noindex,nofollow']);
+    }
+
+    private static function mine(int $id): array
+    {
+        $r = Requests::find($id);
+        if ($r === null) {
+            Http::abort(404, 'Заявка не найдена');
+        }
+        if (!Requests::canEdit($r, Auth::user())) {
+            Http::abort(403, 'Изменять и удалять можно только свои заявки в статусах «Черновик» и «Отклонена»');
+        }
+        return $r;
+    }
+
+    private static function formView(string $heading, string $action, array $form, array $errors): void
+    {
+        View::render('requests/form', ['heading' => $heading, 'action' => $action, 'form' => $form, 'errors' => $errors,
+            'departments' => Requests::departments()], ['title' => $heading, 'robots' => 'noindex,nofollow']);
+    }
+
+    public static function create(): void
+    {
+        $dep = (int) (Auth::user()['department_id'] ?? 0);
+        self::formView('Новая заявка', '/requests', ['title' => '', 'description' => '', 'department_id' => $dep, 'items' => []], []);
+    }
+
+    public static function store(): void
+    {
+        Csrf::check();
+        [$data, $errors] = Requests::validate($_POST);
+        if ($errors) {
+            http_response_code(422);
+            self::formView('Новая заявка', '/requests', $data, $errors);
+            return;
+        }
+        $id = Requests::create($data, (int) Auth::user()['id']);
+        Csrf::flash('Заявка создана как черновик');
+        Http::redirect('/requests/' . $id);
+    }
+
+    public static function edit(int $id): void
+    {
+        $r = self::mine($id);
+        $items = array_map(fn ($i) => ['name' => $i['name'], 'qty_raw' => (string) $i['quantity'],
+            'price_raw' => number_format($i['unit_price_kop'] / 100, 2, ',', ''), 'errors' => []], $r['items']);
+        self::formView('Изменение заявки № ' . $id, '/requests/' . $id,
+            ['title' => $r['title'], 'description' => $r['description'], 'department_id' => $r['department_id'], 'items' => $items], []);
+    }
+
+    public static function update(int $id): void
+    {
+        self::mine($id);
+        Csrf::check();
+        [$data, $errors] = Requests::validate($_POST);
+        if ($errors) {
+            http_response_code(422);
+            self::formView('Изменение заявки № ' . $id, '/requests/' . $id, $data, $errors);
+            return;
+        }
+        Requests::update($id, $data);
+        Csrf::flash('Изменения сохранены');
+        Http::redirect('/requests/' . $id);
+    }
+
+    public static function confirmDelete(int $id): void
+    {
+        $r = self::mine($id);
+        View::render('requests/delete', ['r' => $r], ['title' => 'Удаление заявки', 'robots' => 'noindex,nofollow']);
+    }
+
+    public static function destroy(int $id): void
+    {
+        self::mine($id);
+        Csrf::check();
+        Requests::delete($id);
+        Csrf::flash('Заявка № ' . $id . ' удалена вместе с позициями и журналом');
+        Http::redirect('/requests');
     }
 }
