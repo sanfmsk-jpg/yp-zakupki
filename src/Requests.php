@@ -16,11 +16,27 @@ final class Requests
         return $user['role'] === 'approver' ? $r['status'] !== 'draft' : (int) $r['author_id'] === (int) $user['id'];
     }
 
-    public static function page(array $user, int $page, int $per): array
+    /**
+     * Страница списка с поиском по названию и описанию и фильтром по статусу.
+     * Версия 0.7: данные подразделения, автора и суммы читаются отдельными запросами для каждой строки.
+     */
+    public static function page(array $user, array $f, int $page, int $per): array
     {
         [$vis, $vp] = self::visibility($user);
-        $total = (int) Db::val("SELECT COUNT(*) FROM purchase_requests r WHERE {$vis}", $vp);
-        $rows = Db::all("SELECT r.* FROM purchase_requests r WHERE {$vis} ORDER BY r.id DESC LIMIT ? OFFSET ?", array_merge($vp, [$per, ($page - 1) * $per]));
+        $where = [$vis];
+        $params = $vp;
+        if ($f['q'] !== '') {
+            $where[] = "(ulower(r.title) LIKE ? ESCAPE '\\' OR ulower(r.description) LIKE ? ESCAPE '\\')";
+            $like = '%' . addcslashes(mb_strtolower($f['q']), '%_\\') . '%';
+            array_push($params, $like, $like);
+        }
+        if ($f['status'] !== '') {
+            $where[] = 'r.status = ?';
+            $params[] = $f['status'];
+        }
+        $w = implode(' AND ', $where);
+        $total = (int) Db::val("SELECT COUNT(*) FROM purchase_requests r WHERE {$w}", $params);
+        $rows = Db::all("SELECT r.* FROM purchase_requests r WHERE {$w} ORDER BY r.id DESC LIMIT ? OFFSET ?", array_merge($params, [$per, ($page - 1) * $per]));
         foreach ($rows as &$r) {
             $r['department'] = Db::val('SELECT name FROM departments WHERE id = ?', [$r['department_id']]);
             $r['author'] = Db::val('SELECT full_name FROM users WHERE id = ?', [$r['author_id']]);

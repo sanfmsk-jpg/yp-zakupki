@@ -19,6 +19,9 @@ final class App
             ['GET', '#^/requests/(\d+)$#', [self::class, 'show']],
             ['GET', '#^/requests/(\d+)/edit$#', [self::class, 'edit']],
             ['POST', '#^/requests/(\d+)$#', [self::class, 'update']],
+            ['POST', '#^/requests/(\d+)/submit$#', [self::class, 'submit']],
+            ['POST', '#^/requests/(\d+)/approve$#', [self::class, 'approve']],
+            ['POST', '#^/requests/(\d+)/reject$#', [self::class, 'reject']],
             ['GET', '#^/requests/(\d+)/delete$#', [self::class, 'confirmDelete']],
             ['POST', '#^/requests/(\d+)/delete$#', [self::class, 'destroy']],
         ];
@@ -92,13 +95,23 @@ final class App
     {
         $per = max(1, (int) Config::get('PER_PAGE'));
         $page = max(1, (int) ($_GET['page'] ?? 1));
-        $data = Requests::page(Auth::user(), $page, $per);
+        $status = (string) ($_GET['status'] ?? '');
+        $f = ['q' => mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 100), 'status' => isset(View::STATUS[$status]) ? $status : ''];
+        $data = Requests::page(Auth::user(), $f, $page, $per);
         $pages = max(1, (int) ceil($data['total'] / $per));
-        View::render('requests/list', $data + ['page' => $page, 'pages' => $pages],
+        $page = min($page, $pages);
+        $query = http_build_query(array_filter($f, fn ($v) => $v !== ''));
+        View::render('requests/list', $data + ['page' => $page, 'pages' => $pages, 'f' => $f, 'query' => $query, 'user' => Auth::user()],
             ['title' => 'Заявки на закупку', 'robots' => 'noindex,nofollow']);
     }
 
     public static function show(int $id): void
+    {
+        self::showPage(self::visible($id));
+    }
+
+    /** Заявка, доступная текущему пользователю: 404 для несуществующей, 403 для чужой. */
+    private static function visible(int $id): array
     {
         $r = Requests::find($id);
         if ($r === null) {
@@ -107,7 +120,64 @@ final class App
         if (!Requests::canView($r, Auth::user())) {
             Http::abort(403, 'Это чужая заявка: доступ запрещён');
         }
-        View::render('requests/show', ['r' => $r, 'canEdit' => Requests::canEdit($r, Auth::user())], ['title' => 'Заявка № ' . $id, 'robots' => 'noindex,nofollow']);
+        return $r;
+    }
+
+    private static function showPage(array $r, array $extra = [], int $code = 200): void
+    {
+        $u = Auth::user();
+        http_response_code($code);
+        View::render('requests/show', $extra + ['r' => $r, 'canEdit' => Requests::canEdit($r, $u), 'user' => $u,
+            'canDecide' => $u['role'] === 'approver' && $r['status'] === 'submitted', 'error' => null, 'commentError' => null],
+            ['title' => 'Заявка № ' . $r['id'], 'robots' => 'noindex,nofollow']);
+    }
+
+    public static function submit(int $id): void
+    {
+        $u = Auth::requireRole('requester');
+        Csrf::check();
+        $r = self::visible($id);
+        if ((int) $r['author_id'] !== (int) $u['id']) {
+            Http::abort(403, 'Отправить можно только свою заявку');
+        }
+        if (!Approval::submit($id, (int) $u['id'])) {
+            Http::abort(409, 'Заявку нельзя отправить: она уже на согласовании или решена');
+        }
+        Csrf::flash('Заявка отправлена на согласование');
+        Http::redirect('/requests/' . $id);
+    }
+
+    public static function approve(int $id): void
+    {
+        $u = Auth::requireRole('approver');
+        Csrf::check();
+        $r = self::visible($id);
+        $res = Approval::approve($id, (int) $u['id']);
+        if (!$res['ok']) {
+            self::showPage(Requests::find($id), ['error' => $res['message'], 'ruleCheck' => $res['check'] ?? null], $res['code']);
+            return;
+        }
+        Csrf::flash('Заявка согласована');
+        Http::redirect('/requests/' . $id);
+    }
+
+    public static function reject(int $id): void
+    {
+        $u = Auth::requireRole('approver');
+        Csrf::check();
+        $r = self::visible($id);
+        $comment = trim((string) ($_POST['comment'] ?? ''));
+        if ($comment === '' || mb_strlen($comment) > 500) {
+            self::showPage($r, ['commentError' => 'Укажите комментарий к отклонению (до 500 символов)'], 422);
+            return;
+        }
+        $res = Approval::reject($id, (int) $u['id'], $comment);
+        if (!$res['ok']) {
+            self::showPage(Requests::find($id), ['error' => $res['message']], $res['code']);
+            return;
+        }
+        Csrf::flash('Заявка отклонена');
+        Http::redirect('/requests/' . $id);
     }
 
     private static function mine(int $id): array

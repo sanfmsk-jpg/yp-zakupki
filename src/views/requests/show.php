@@ -1,8 +1,24 @@
 <h1>Заявка № <?= (int) $r['id'] ?>: <?= e($r['title']) ?> <?= View::badge($r['status']) ?></h1>
 <p class="muted">Подразделение: <?= e($r['department']) ?> · Автор: <?= e($r['author']) ?> · Обновлена: <?= e(View::dt($r['updated_at'])) ?></p>
 <?php if ($r['description'] !== ''): ?><p><?= e($r['description']) ?></p><?php endif; ?>
+<?php if ($error): ?><p class="err box" role="alert"><?= e($error) ?></p><?php endif; ?>
 <?php if ($canEdit): ?>
-<p class="actions"><a class="btn alt" href="/requests/<?= (int) $r['id'] ?>/edit">Изменить</a> <a class="btn bad" href="/requests/<?= (int) $r['id'] ?>/delete">Удалить</a></p>
+<div class="actions">
+  <form method="post" action="/requests/<?= (int) $r['id'] ?>/submit" class="inline"><?= Csrf::field() ?><button class="btn ok" type="submit">Отправить на согласование</button></form>
+  <a class="btn alt" href="/requests/<?= (int) $r['id'] ?>/edit">Изменить</a> <a class="btn bad" href="/requests/<?= (int) $r['id'] ?>/delete">Удалить</a>
+</div>
+<?php endif; ?>
+<?php if ($canDecide): ?>
+<form method="post" class="decide" action="/requests/<?= (int) $r['id'] ?>/reject">
+  <?= Csrf::field() ?>
+  <div class="field"><label for="comment">Комментарий (обязателен при отклонении)</label>
+    <textarea id="comment" name="comment"<?= $commentError ? ' class="invalid" aria-invalid="true"' : '' ?>></textarea>
+    <?php if ($commentError): ?><div class="err"><?= e($commentError) ?></div><?php endif; ?></div>
+  <div class="actions">
+    <button class="btn ok" type="submit" formaction="/requests/<?= (int) $r['id'] ?>/approve">Согласовать</button>
+    <button class="btn bad" type="submit">Отклонить</button>
+  </div>
+</form>
 <?php endif; ?>
 <h2>Позиции</h2>
 <table class="stack">

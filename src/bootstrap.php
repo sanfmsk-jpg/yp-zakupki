@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 define('ROOT', dirname(__DIR__));
-foreach (['Config', 'Db', 'Money', 'Csrf', 'Auth', 'Http', 'View', 'Requests', 'App'] as $class) {
+foreach (['Config', 'Db', 'Money', 'Csrf', 'Auth', 'Http', 'View', 'Requests', 'Approval', 'App'] as $class) {
     require_once ROOT . "/src/{$class}.php";
 }
 Config::load(ROOT);

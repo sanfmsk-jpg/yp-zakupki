@@ -44,3 +44,5 @@ textarea{min-height:90px}.field{margin-bottom:14px}.err{color:var(--bad);font-si
 .sr{position:absolute;left:-9999px}
 .narrow{max-width:420px}.box{border:1px solid var(--bad);background:#fdecea;padding:10px 14px;border-radius:6px}
 form.inline{display:inline;margin:0}button.link{background:none;border:0;font:inherit;cursor:pointer;text-decoration:underline}
+.filter{display:flex;flex-wrap:wrap;gap:0 12px;align-items:flex-end;margin-bottom:6px}.filter .grow{flex:1 1 240px}.filter select{min-width:160px}.decide{margin:14px 0;max-width:640px}
+@media (max-width:640px){.filter .field,.filter select{width:100%}}
