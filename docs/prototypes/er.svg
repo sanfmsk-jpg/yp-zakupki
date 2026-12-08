@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 590" width="1000" height="590" font-family="Arial,Helvetica,sans-serif" font-size="14"><rect width="1000" height="590" fill="#fff"/>
+<rect x="20" y="20" width="230" height="84" fill="#fff" stroke="#333" stroke-width="1.6"/><rect x="20" y="20" width="230" height="30" fill="#dfe6f3" stroke="#333" stroke-width="1.6"/><text x="135.0" y="41" text-anchor="middle" font-weight="bold">departments</text>
+<text x="30" y="72" fill="#222" font-weight="bold">id  PK</text>
+<text x="30" y="96" fill="#222" font-weight="normal">name  UNIQUE</text>
+<rect x="380" y="20" width="290" height="180" fill="#fff" stroke="#333" stroke-width="1.6"/><rect x="380" y="20" width="290" height="30" fill="#dfe6f3" stroke="#333" stroke-width="1.6"/><text x="525.0" y="41" text-anchor="middle" font-weight="bold">users</text>
+<text x="390" y="72" fill="#222" font-weight="bold">id  PK</text>
+<text x="390" y="96" fill="#222" font-weight="normal">login  UNIQUE</text>
+<text x="390" y="120" fill="#222" font-weight="normal">full_name</text>
+<text x="390" y="144" fill="#222" font-weight="normal">password_hash</text>
+<text x="390" y="168" fill="#222" font-weight="normal">role  (requester|approver)</text>
+<text x="390" y="192" fill="#1a56db" font-weight="normal">department_id  FK</text>
+<rect x="20" y="250" width="310" height="252" fill="#fff" stroke="#333" stroke-width="1.6"/><rect x="20" y="250" width="310" height="30" fill="#dfe6f3" stroke="#333" stroke-width="1.6"/><text x="175.0" y="271" text-anchor="middle" font-weight="bold">purchase_requests</text>
+<text x="30" y="302" fill="#222" font-weight="bold">id  PK</text>
+<text x="30" y="326" fill="#222" font-weight="normal">title</text>
+<text x="30" y="350" fill="#222" font-weight="normal">description</text>
+<text x="30" y="374" fill="#1a56db" font-weight="normal">department_id  FK</text>
+<text x="30" y="398" fill="#1a56db" font-weight="normal">author_id  FK</text>
+<text x="30" y="422" fill="#222" font-weight="normal">status  (4 значения)</text>
+<text x="30" y="446" fill="#222" font-weight="normal">created_at</text>
+<text x="30" y="470" fill="#222" font-weight="normal">updated_at</text>
+<text x="30" y="494" fill="#222" font-weight="normal">decided_at</text>
+<rect x="640" y="230" width="300" height="156" fill="#fff" stroke="#333" stroke-width="1.6"/><rect x="640" y="230" width="300" height="30" fill="#dfe6f3" stroke="#333" stroke-width="1.6"/><text x="790.0" y="251" text-anchor="middle" font-weight="bold">request_items</text>
+<text x="650" y="282" fill="#222" font-weight="bold">id  PK</text>
+<text x="650" y="306" fill="#1a56db" font-weight="normal">request_id  FK</text>
+<text x="650" y="330" fill="#222" font-weight="normal">name</text>
+<text x="650" y="354" fill="#222" font-weight="normal">quantity  ≥ 0</text>
+<text x="650" y="378" fill="#222" font-weight="normal">unit_price_kop  ≥ 0</text>
+<rect x="640" y="400" width="300" height="180" fill="#fff" stroke="#333" stroke-width="1.6"/><rect x="640" y="400" width="300" height="30" fill="#dfe6f3" stroke="#333" stroke-width="1.6"/><text x="790.0" y="421" text-anchor="middle" font-weight="bold">approval_log</text>
+<text x="650" y="452" fill="#222" font-weight="bold">id  PK</text>
+<text x="650" y="476" fill="#1a56db" font-weight="normal">request_id  FK</text>
+<text x="650" y="500" fill="#1a56db" font-weight="normal">user_id  FK</text>
+<text x="650" y="524" fill="#222" font-weight="normal">action  (submit|approve|reject|deny)</text>
+<text x="650" y="548" fill="#222" font-weight="normal">comment</text>
+<text x="650" y="572" fill="#222" font-weight="normal">created_at</text>
+<path d="M250 55 H380" fill="none" stroke="#444" stroke-width="1.6"/>
+<text x="254" y="48" font-size="13" font-weight="bold" fill="#a40000">1</text>
+<text x="362" y="48" font-size="13" font-weight="bold" fill="#a40000">N</text>
+<path d="M135 104 V250" fill="none" stroke="#444" stroke-width="1.6"/>
+<text x="141" y="122" font-size="13" font-weight="bold" fill="#a40000">1</text>
+<text x="141" y="244" font-size="13" font-weight="bold" fill="#a40000">N</text>
+<path d="M420 200 V300 H330" fill="none" stroke="#444" stroke-width="1.6"/>
+<text x="424" y="218" font-size="13" font-weight="bold" fill="#a40000">1</text>
+<text x="334" y="292" font-size="13" font-weight="bold" fill="#a40000">N</text>
+<path d="M330 350 H480 V270 H640" fill="none" stroke="#444" stroke-width="1.6"/>
+<text x="334" y="342" font-size="13" font-weight="bold" fill="#a40000">1</text>
+<text x="622" y="262" font-size="13" font-weight="bold" fill="#a40000">N</text>
+<path d="M330 460 H640" fill="none" stroke="#444" stroke-width="1.6"/>
+<text x="334" y="452" font-size="13" font-weight="bold" fill="#a40000">1</text>
+<text x="622" y="452" font-size="13" font-weight="bold" fill="#a40000">N</text>
+<path d="M670 100 H975 V500 H940" fill="none" stroke="#444" stroke-width="1.6"/>
+<text x="676" y="92" font-size="13" font-weight="bold" fill="#a40000">1</text>
+<text x="944" y="492" font-size="13" font-weight="bold" fill="#a40000">N</text>
+<text x="340" y="232" font-size="12" fill="#555">автор заявки</text><text x="480" y="326" font-size="12" fill="#555" transform="rotate(0)">каскадное удаление</text><text x="380" y="478" font-size="12" fill="#555">каскадное удаление</text><text x="800" y="90" font-size="12" fill="#555">кто принял решение</text></svg>
