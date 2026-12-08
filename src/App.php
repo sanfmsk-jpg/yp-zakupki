@@ -10,6 +10,9 @@ final class App
             ['GET', '#^/$#', [self::class, 'home']],
             ['GET', '#^/about$#', [self::class, 'about']],
             ['GET', '#^/health$#', [self::class, 'health']],
+            ['GET', '#^/login$#', [self::class, 'loginForm']],
+            ['POST', '#^/login$#', [self::class, 'login']],
+            ['POST', '#^/logout$#', [self::class, 'logout']],
             ['GET', '#^/requests$#', [self::class, 'index']],
             ['GET', '#^/requests/new$#', [self::class, 'create']],
             ['POST', '#^/requests$#', [self::class, 'store']],
@@ -24,6 +27,9 @@ final class App
             if (preg_match($re, $path, $mm)) {
                 $pathMatched = true;
                 if ($m === $method) {
+                    if (str_starts_with($path, '/requests')) {
+                        Auth::require(); // все страницы заявок закрыты для гостей
+                    }
                     $handler(...array_map('intval', array_slice($mm, 1)));
                     return;
                 }
@@ -54,11 +60,39 @@ final class App
         echo 'OK zakupki, PHP ' . PHP_VERSION;
     }
 
+    public static function loginForm(): void
+    {
+        if (Auth::user() !== null) {
+            Http::redirect('/requests');
+        }
+        View::render('login', ['error' => null, 'login' => ''], ['title' => 'Вход', 'robots' => 'noindex,nofollow']);
+    }
+
+    public static function login(): void
+    {
+        Csrf::check();
+        $login = (string) ($_POST['login'] ?? '');
+        if (Auth::attempt($login, (string) ($_POST['password'] ?? ''))) {
+            $next = (string) ($_SESSION['next'] ?? '/requests');
+            unset($_SESSION['next']);
+            Http::redirect(preg_match('#^/requests(/\d+)?$#', $next) ? $next : '/requests');
+        }
+        http_response_code(401);
+        View::render('login', ['error' => 'Неверный логин или пароль', 'login' => $login], ['title' => 'Вход', 'robots' => 'noindex,nofollow']);
+    }
+
+    public static function logout(): void
+    {
+        Csrf::check();
+        Auth::logout();
+        Http::redirect('/');
+    }
+
     public static function index(): void
     {
         $per = max(1, (int) Config::get('PER_PAGE'));
         $page = max(1, (int) ($_GET['page'] ?? 1));
-        $data = Requests::page($page, $per);
+        $data = Requests::page(Auth::user(), $page, $per);
         $pages = max(1, (int) ceil($data['total'] / $per));
         View::render('requests/list', $data + ['page' => $page, 'pages' => $pages],
             ['title' => 'Заявки на закупку', 'robots' => 'noindex,nofollow']);
@@ -69,6 +103,9 @@ final class App
         $r = Requests::find($id);
         if ($r === null) {
             Http::abort(404, 'Заявка не найдена');
+        }
+        if (!Requests::canView($r, Auth::user())) {
+            Http::abort(403, 'Это чужая заявка: доступ запрещён');
         }
         View::render('requests/show', ['r' => $r, 'canEdit' => Requests::canEdit($r, Auth::user())], ['title' => 'Заявка № ' . $id, 'robots' => 'noindex,nofollow']);
     }
@@ -93,12 +130,14 @@ final class App
 
     public static function create(): void
     {
+        Auth::requireRole('requester');
         $dep = (int) (Auth::user()['department_id'] ?? 0);
         self::formView('Новая заявка', '/requests', ['title' => '', 'description' => '', 'department_id' => $dep, 'items' => []], []);
     }
 
     public static function store(): void
     {
+        Auth::requireRole('requester');
         Csrf::check();
         [$data, $errors] = Requests::validate($_POST);
         if ($errors) {

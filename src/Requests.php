@@ -5,10 +5,22 @@ declare(strict_types=1);
 final class Requests
 {
     /** Список заявок одной страницы (версия 0.4: данные подразделения, автора и суммы читаются отдельными запросами). */
-    public static function page(int $page, int $per): array
+    /** Условие видимости: заявитель видит только свои заявки, согласующий – все, кроме чужих черновиков. */
+    public static function visibility(array $user): array
     {
-        $total = (int) Db::val('SELECT COUNT(*) FROM purchase_requests');
-        $rows = Db::all('SELECT * FROM purchase_requests ORDER BY id DESC LIMIT ? OFFSET ?', [$per, ($page - 1) * $per]);
+        return $user['role'] === 'approver' ? ["r.status <> 'draft'", []] : ['r.author_id = ?', [(int) $user['id']]];
+    }
+
+    public static function canView(array $r, array $user): bool
+    {
+        return $user['role'] === 'approver' ? $r['status'] !== 'draft' : (int) $r['author_id'] === (int) $user['id'];
+    }
+
+    public static function page(array $user, int $page, int $per): array
+    {
+        [$vis, $vp] = self::visibility($user);
+        $total = (int) Db::val("SELECT COUNT(*) FROM purchase_requests r WHERE {$vis}", $vp);
+        $rows = Db::all("SELECT r.* FROM purchase_requests r WHERE {$vis} ORDER BY r.id DESC LIMIT ? OFFSET ?", array_merge($vp, [$per, ($page - 1) * $per]));
         foreach ($rows as &$r) {
             $r['department'] = Db::val('SELECT name FROM departments WHERE id = ?', [$r['department_id']]);
             $r['author'] = Db::val('SELECT full_name FROM users WHERE id = ?', [$r['author_id']]);

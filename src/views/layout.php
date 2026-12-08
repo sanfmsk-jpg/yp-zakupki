@@ -17,9 +17,17 @@
   <div class="wrap bar">
     <a class="brand" href="/">Согласование закупок</a>
     <nav aria-label="Основное меню" class="menu">
-      <a href="/requests">Заявки</a>
-      <a href="/requests/new">Новая заявка</a>
+      <?php $nav = Auth::user(); ?>
+      <?php if ($nav): ?>
+        <a href="/requests">Заявки</a>
+        <?php if ($nav['role'] === 'requester'): ?><a href="/requests/new">Новая заявка</a><?php endif; ?>
+      <?php endif; ?>
       <a href="/about">О проекте</a>
+      <?php if ($nav): ?>
+        <form method="post" action="/logout" class="inline"><?= Csrf::field() ?><button class="link" type="submit">Выйти (<?= e($nav['full_name']) ?>)</button></form>
+      <?php else: ?>
+        <a href="/login">Вход</a>
+      <?php endif; ?>
     </nav>
   </div>
 </header>
