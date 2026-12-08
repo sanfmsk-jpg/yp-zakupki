@@ -13,4 +13,15 @@ if (PHP_SAPI === 'cli-server' && $path !== '/' && $file !== false && is_file($fi
     && str_starts_with($file, __DIR__ . DIRECTORY_SEPARATOR) && !str_ends_with($file, '.php')) {
     return false; // статические файлы отдаёт встроенный сервер
 }
+
+// Журнал обращений для статистики: время, метод, обезличенный маршрут, код ответа, длительность (мс), число запросов к БД.
+// Адреса клиентов, пользователи, параметры запроса и тела форм не записываются.
+if (Config::get('ACCESS_LOG') !== '') {
+    register_shutdown_function(function () use ($path): void {
+        $route = preg_replace('#/\d+#', '/{id}', $path);
+        $ms = (microtime(true) - (float) $_SERVER['REQUEST_TIME_FLOAT']) * 1000;
+        @file_put_contents(Config::get('ACCESS_LOG'), implode("\t", [date('c'), $_SERVER['REQUEST_METHOD'] ?? 'GET', $route,
+            http_response_code() ?: 200, number_format($ms, 1, '.', ''), Db::$queries]) . "\n", FILE_APPEND | LOCK_EX);
+    });
+}
 App::run($_SERVER['REQUEST_METHOD'] ?? 'GET', $path);

@@ -8,7 +8,7 @@ final class Config
 
     public static function load(string $root): void
     {
-        $v = ['DB_PATH' => 'storage/zakupki.sqlite', 'APP_DEBUG' => '0', 'APP_URL' => 'http://127.0.0.1:8080', 'PER_PAGE' => '10'];
+        $v = ['DB_PATH' => 'storage/zakupki.sqlite', 'APP_DEBUG' => '0', 'APP_URL' => 'http://127.0.0.1:8080', 'PER_PAGE' => '10', 'ACCESS_LOG' => 'storage/access.log'];
         if (is_file($root . '/.env')) {
             foreach (file($root . '/.env', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
                 if ($line[0] !== '#' && str_contains($line, '=')) {
@@ -25,6 +25,9 @@ final class Config
         }
         if ($v['DB_PATH'][0] !== '/') {
             $v['DB_PATH'] = $root . '/' . $v['DB_PATH'];
+        }
+        if ($v['ACCESS_LOG'] !== '' && $v['ACCESS_LOG'][0] !== '/') {
+            $v['ACCESS_LOG'] = $root . '/' . $v['ACCESS_LOG'];
         }
         self::$v = $v;
     }
